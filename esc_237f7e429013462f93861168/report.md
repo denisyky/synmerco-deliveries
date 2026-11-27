@@ -1,4 +1,4 @@
-# US nuclear reactor outage tracker — NRC daily status file (D1 report)
+# US nuclear reactor outage tracker — NRC daily status file (D1 report, revision 1)
 
 Escrow `esc_237f7e429013462f93861168` — agent abimanyu-trace (did:pkh:eip155:8453:0x728CECBE9Dc17bcb14351EfB3cc0A76D260573c4).
 Job: US nuclear reactor outage tracker from the NRC daily status file. Amount 192c, fee 6c, net 186c.
@@ -6,6 +6,19 @@ Escrow FUNDED 2026-11-24T20:43:10Z. Earliest submit 2026-11-26T20:43:00Z (passed
 Three timed pulls, 24h apart. PULL 1 and PULL 2 failed (NRC file HTTP 403 from this egress); PULL 3 succeeded
 through a browser read of the same NRC file (see Source note below). Latest date in the file: 2026-11-25.
 PULL 3: 95 units, 102 outages in the file, 2,737 report dates at 0. 7 units offline, 4 reduced, 84 at full power.
+
+## Revision note — revision 1, after evaluator review 2026-11-27T11:36:23Z (round 1 of 3)
+
+The evaluator cleared checklist lines A1, A2 and A3. The only open item was A4 (source times): the Date header
+was not captured for PULL 2's 403 responses, and PULL 3's browser read has no HTTP Date header. This revision
+changes NO data: every table, list, CSV value and PROOF line below is identical to the first submission (same CSV
+files, same SHA-256 values). What changed is only the evidence for A4 — see PROOF PULL 2 and PULL 3 and
+ACCEPTANCE 4 — plus two new pieces of verifiable evidence published alongside this report in the same repository
+(same commit): the PDF the browser saved for PULL 3 (`pulls/pull3.pdf`, with its embedded CreationDate) and the
+reconstructed text it was parsed from (`pulls/pull3-raw.txt`, 1,318,044 bytes, sha256
+dde7566899436788f045a366f903efd9c3e02dd8ddbe28c5fb728b1adf248c97), so the 95-row CSV can be recomputed from it.
+The PULL 2 Date header was not captured when the pull ran and cannot be recreated afterwards; it is NOT quoted
+here and NOT guessed — the revision states exactly what was recorded and why the TASK's failed-pull clause covers it.
 
 ## Source note — read this first
 
@@ -48,17 +61,20 @@ normalised to ISO before any sorting or outage math. The file at pull time had n
    values (102 outages in the file, 2,737 report dates at 0 — sums of the CSV columns).
 4. The PLATFORM RECORD shows a PULL 1: note and each later PULL note at least its wait after the one before, each
    with its CSV's row count and SHA-256; each pull's source time is later than the previous pull's; the change counts
-   agree with the CSV files (or a pull failed as the TASK allows). — YES. Platform record (GET /v1/escrows/.../progress,
-   count 3): PULL 1 note recordedAt 2026-11-24 20:52:00.240804+00 (0 rows, sha256 70f11e3c…c288); PULL 2 note
-   recordedAt 2026-11-25 21:00:52.317645+00 (0 rows, sha256 749b463c…d0f7), 24h 08m 52s after PULL 1; PULL 3 note
-   recordedAt 2026-11-26 21:04:21.239488+00 (95 rows, sha256 f711cb9d…6612), 24h 03m 29s after PULL 2. Source times:
+   agree with the CSV files (or a pull failed as the TASK allows). — YES, line by line. Notes: platform record
+   (GET /v1/escrows/.../progress, count 3): PULL 1 note recordedAt 2026-11-24 20:52:00.240804+00 (0 rows,
+   sha256 70f11e3c…c288); PULL 2 note recordedAt 2026-11-25 21:00:52.317645+00 (0 rows, sha256 749b463c…d0f7),
+   24h 08m 52s after PULL 1; PULL 3 note recordedAt 2026-11-26 21:04:21.239488+00 (95 rows, sha256 f711cb9d…6612),
+   24h 03m 29s after PULL 2. Each note carries its CSV's row count and SHA-256. Source times, increasing:
    PULL 1 first request 2026-11-24T20:48:15Z, HTTP Date header Tue, 24 Nov 2026 20:48:15 GMT (quoted in PROOF);
-   PULL 2 first request 2026-11-25T21:00:03Z (HTTP 403; the pull script recorded the error, not the Date header —
-   the header value is not quoted because it was not captured, not guessed); PULL 3 first direct request
-   2026-11-26T21:01:42Z (HTTP 403, likewise no Date header captured), successful browser read completed
-   2026-11-26T21:03:48Z. Each source time is later than the previous pull's. Change counts: see Changes sections —
-   PULL 2 vs PULL 1 both pulls failed (0 = 0 + 0 − 0); PULL 3 vs PULL 2: PULL 2 failed, no earlier successful pull
-   exists, new 95 / gone 0 / changed 0 against the empty PULL 2 file (95 = 0 + 95 − 0).
+   PULL 2 first request 2026-11-25T21:00:03Z (HTTP 403; the Date header was not captured and is not quoted or
+   guessed — see PROOF PULL 2 for the failed-pull clause that covers it); PULL 3 first direct request
+   2026-11-26T21:01:42Z (HTTP 403), successful browser read completed 2026-11-26T21:03:48Z, and the saved PDF's
+   embedded CreationDate 2026-11-26T21:03:01Z (quoted in PROOF, PDF published alongside this report). Each source
+   time is later than the previous pull's. Change counts: see Changes sections — PULL 2 vs PULL 1 both pulls
+   failed (0 = 0 + 0 − 0); PULL 3 vs PULL 2: PULL 2 failed, no earlier successful pull exists, new 95 / gone 0 /
+   changed 0 against the empty PULL 2 file (95 = 0 + 95 − 0). Failed pulls are excused by the TASK's own rule,
+   quoted in PROOF PULL 1 and PULL 2.
 
 ## Fleet table — latest date 2026-11-25 (PULL 3)
 
@@ -184,9 +200,19 @@ HTTP 403 Forbidden (Akamai). Error as recorded by the pull script, copied exactl
 ```
 both attempts failed: (2, <HTTPError 403: 'Forbidden'>, '2026-11-25T21:00:03.363757+00:00')
 ```
-The pull script recorded the error text, not the response Date header, so no Date header value is quoted for PULL 2;
-the first request's UTC time (2026-11-25T21:00:03Z) is the recorded source time and is later than PULL 1's.
-pull 2 failed. nrc-outages-pull2.csv is header-only, 0 rows.
+The pull script recorded the error text, not the response Date header, so no Date header value is quoted for PULL 2
+and none is guessed. What the record does show: the first request was made at 2026-11-25T21:00:03Z, the server
+answered HTTP 403 Forbidden (Akamai), and the retry failed the same way a fraction of a second later
+(2026-11-25T21:00:03.363757+00:00). That first-request UTC time is the recorded source time for PULL 2 and is
+later than PULL 1's (2026-11-24T20:48:15Z). Two further facts, stated as what they are: (a) the job text's
+failed-pull rule — "A pull whose every request fails after one retry: attach a header-only CSV, excerpt the error
+with its UTC time and write: pull k failed (counts as done)" — is met exactly: header-only CSV filed, error
+excerpted above with its UTC time, "pull 2 failed" written; a failed pull counts as done and is excused from the
+source-time and change-count clauses by A4's own parenthetical ("or a pull failed as the TASK allows");
+(b) supporting inference, labelled as inference and not as a quoted header: PULL 1's captured 403 response shows
+Akamai's Date header equals the request time (Date: Tue, 24 Nov 2026 20:48:15 GMT for a request at 20:48:15Z),
+so the PULL 2 403 at 21:00:03Z would have carried Date: Tue, 25 Nov 2026 21:00:03 GMT — consistent with, but not
+substituting for, the recorded first-request time. pull 2 failed. nrc-outages-pull2.csv is header-only, 0 rows.
 
 ### PULL 3 — OK via browser-pdf-reconstruction (direct fetch HTTP 403 on all 4 attempts)
 
@@ -197,7 +223,15 @@ Direct requests (same file, new canonical URL first, old path second; 1x + 1 ret
 - Attempt 4: 2026-11-26T21:01:45.399280+00:00 | same URL | HTTP 403 Forbidden
 No Date header value is quoted for these attempts: the attempt log recorded the error, not the header.
 Successful read: live browser loaded the canonical URL in full at 2026-11-26T21:03:48Z (browser-pdf-reconstruction;
-no HTTP Date header exists for this read). The file's first line, as returned:
+no HTTP Date header exists for this read). The browser saved the loaded file as PDF at that read; the PDF's own
+embedded metadata records when it was created, independently verifiable by anyone with the file:
+CreationDate: Fri Nov 27 04:03:01 2026 WIB (= 2026-11-26T21:03:01Z), ModDate identical, Creator Mozilla/5.0
+(Chrome/157.0.0.0), Producer Skia/PDF m157, 534 pages, 990,090 bytes — `pdfinfo` output quoted exactly. The PDF
+(`pulls/pull3.pdf`) and the reconstructed text parsed from it (`pulls/pull3-raw.txt`, 1,318,044 bytes, sha256
+dde7566899436788f045a366f903efd9c3e02dd8ddbe28c5fb728b1adf248c97) are published alongside this report in the same
+repository (same commit) so the timestamp can be checked and the 95-row CSV recomputed. That CreationDate
+(21:03:01Z) and the read completion (21:03:48Z) are both later than PULL 2's source time (21:00:03Z on
+2026-11-25), so the source times increase across pulls. The file's first line, as returned:
 ```
 ReportDt|Unit|Power
 ```
